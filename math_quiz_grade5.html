@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار رياضيات الصف الخامس الابتدائي</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #f7f0e3;
+    --card: #fdf8ef;
+    --card-border: #e8d9c0;
+    --text: #2c2416;
+    --muted: #6b5c45;
+    --orange: #e67a3a;
+    --orange-dark: #c45e22;
+    --green: #3a9b6e;
+    --green-bg: #e6f5ec;
+    --red: #c94a3a;
+    --red-bg: #fdecea;
+    --blue: #3b82c4;
+    --yellow: #e6a23c;
+    --shadow: 0 6px 18px rgba(80, 50, 20, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, #e0d2b8 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Math direction protection */
+  .math {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  .screen.active {
+    display: block;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  /* Start menu cards */
+  .menu-cards {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  @media (min-width: 640px) {
+    .menu-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .menu-card {
+    background: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .menu-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--orange);
+    box-shadow: 0 10px 24px rgba(230, 122, 58, 0.18);
+  }
+  .menu-card .num {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+  .menu-card:nth-child(1) .num { background: var(--yellow); }
+  .menu-card:nth-child(2) .num { background: var(--blue); }
+  .menu-card:nth-child(3) .num { background: var(--green); }
+  .menu-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .menu-card p {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  /* Top bar during quiz */
+  .top-bar {
+    background: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .top-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .lesson-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--orange-dark);
+  }
+  .q-counter, .score-box {
+    font-size: 0.95rem;
+    color: var(--muted);
+    background: #f3e9d6;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .score-box strong {
+    color: var(--green);
+  }
+
+  .progress-track {
+    height: 10px;
+    background: #e8dcc8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), #f0a060);
+    border-radius: 10px;
+    transition: width 0.35s ease;
+    width: 0%;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 20px;
+    padding: 26px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .question-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+    line-height: 1.7;
+  }
+
+  /* Options */
+  .options {
+    display: grid;
+    gap: 12px;
+  }
+  .option-btn {
+    background: #fff;
+    border: 2px solid #e0d4bc;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    text-align: right;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--orange);
+    background: #fff8f0;
+  }
+  .option-btn:disabled {
+    cursor: default;
+  }
+  .option-btn .letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #f0e6d2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .option-btn.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+  }
+  .option-btn.correct .letter {
+    background: var(--green);
+    color: #fff;
+  }
+  .option-btn.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+  }
+  .option-btn.wrong .letter {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* Feedback */
+  .feedback {
+    display: none;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+  .feedback.show {
+    display: block;
+  }
+  .feedback.correct-fb {
+    background: var(--green-bg);
+    border: 1px solid #b8e0c8;
+    color: #1e5c3a;
+  }
+  .feedback.wrong-fb {
+    background: var(--red-bg);
+    border: 1px solid #f0c0b8;
+    color: #7a2a22;
+  }
+
+  /* Action buttons */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-orange {
+    background: var(--orange);
+    color: #fff;
+  }
+  .btn-orange:hover {
+    background: var(--orange-dark);
+  }
+  .btn-hint {
+    background: #fff;
+    color: var(--orange-dark);
+    border: 2px solid var(--orange);
+  }
+  .btn-hint:hover {
+    background: #fff5eb;
+  }
+  .btn-hint:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .btn-next {
+    background: var(--green);
+    color: #fff;
+    display: none;
+  }
+  .btn-next.show {
+    display: inline-block;
+  }
+  .btn-next:hover {
+    background: #2e7d58;
+  }
+
+  /* Hint box */
+  .hint-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #fff8e8;
+    border: 1px dashed var(--yellow);
+    border-radius: 12px;
+    color: #7a5c20;
+    font-size: 0.95rem;
+  }
+  .hint-box.show {
+    display: block;
+  }
+
+  /* Results */
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 22px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .results-card .emoji {
+    font-size: 3.2rem;
+    margin-bottom: 12px;
+  }
+  .results-card h2 {
+    font-size: 1.7rem;
+    margin-bottom: 8px;
+  }
+  .results-score {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--orange);
+    margin: 16px 0;
+  }
+  .results-msg {
+    font-size: 1.15rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .results-details {
+    background: #f3e9d6;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 24px;
+    font-size: 1rem;
+  }
+
+  /* Footer note */
+  .footer-note {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== شاشة البداية ========== -->
+<div id="start-screen" class="screen active">
+  <div class="header">
+    <h1>اختبار رياضيات الصف الخامس</h1>
+    <p>ثلاث خطوات بسيطة وأنت جاهز</p>
+  </div>
+
+  <div class="menu-cards">
+    <div class="menu-card" onclick="startQuiz('full')">
+      <div class="num">١</div>
+      <h3>الاختبار الكامل</h3>
+      <p>٤٨ سؤالاً<br>كل الدروس</p>
+    </div>
+    <div class="menu-card" onclick="startQuiz('part1')">
+      <div class="num">٢</div>
+      <h3>الجزء الأول</h3>
+      <p>٢٤ سؤالاً<br>الجمع والضرب</p>
+    </div>
+    <div class="menu-card" onclick="startQuiz('part2')">
+      <div class="num">٣</div>
+      <h3>الجزء الثاني</h3>
+      <p>٢٤ سؤالاً<br>القسمة وحل المسائل</p>
+    </div>
+  </div>
+
+  <p class="footer-note">اختر القسم الذي تريد اختباره</p>
+</div>
+
+<!-- ========== شاشة الاختبار ========== -->
+<div id="quiz-screen" class="screen">
+  <div class="top-bar">
+    <div class="top-info">
+      <span class="lesson-name" id="lesson-name">الدرس</span>
+      <span class="q-counter" id="q-counter">السؤال 1 من 48</span>
+      <span class="score-box">النقاط: <strong id="score">0</strong></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+    <div class="hint-box" id="hint-box"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-hint" id="hint-btn" onclick="showHint()">تلميح</button>
+    <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">السؤال التالي</button>
+  </div>
+</div>
+
+<!-- ========== شاشة النتيجة ========== -->
+<div id="result-screen" class="screen">
+  <div class="results-card">
+    <div class="emoji" id="result-emoji">🎉</div>
+    <h2 id="result-title">أحسنت!</h2>
+    <div class="results-score" id="result-score">0 / 48</div>
+    <p class="results-msg" id="result-msg"></p>
+    <div class="results-details" id="result-details"></div>
+    <button class="btn btn-orange" onclick="restart()">إعادة الاختبار</button>
+  </div>
+</div>
+
+<script>
+/* ===================== بنك الأسئلة الكامل (48 سؤالاً) ===================== */
+const allQuestions = [
+  // ----- الجزء الأول -----
+  // الدرس: خصائص الجمع
+  {
+    lesson: "خصائص الجمع",
+    q: "أي العبارات التالية تمثل خاصية التجميع لعملية الجمع؟",
+    options: [
+      '<span class="math">(5 + 2) + 3 = 5 + (2 + 3)</span>',
+      '<span class="math">5 + 2 = 2 + 5</span>',
+      '<span class="math">5 + 0 = 5</span>',
+      '<span class="math">5 + 3 = 8</span>'
+    ],
+    correct: 0,
+    explain: "خاصية التجميع تعني أن تغيير مكان الأقواس في الجمع لا يغير الناتج.",
+    hint: "ابحث عن العبارة التي تحتوي على أقواس لتجميع الأعداد."
+  },
+  {
+    lesson: "خصائص الجمع",
+    q: "ما الخاصية التي يوضحها المثال التالي: <span class=\"math\">12 + 0 = 12</span> ؟",
+    options: [
+      "خاصية العنصر المحايد الجمعي",
+      "خاصية الإبدال",
+      "خاصية التجميع",
+      "خاصية التوزيع"
+    ],
+    correct: 0,
+    explain: "الصفر هو العنصر المحايد في الجمع لأنه لا يغير قيمة العدد.",
+    hint: "ما العدد الذي إذا أضفته لأي رقم يبقى الرقم كما هو؟"
+  },
+  {
+    lesson: "خصائص الجمع",
+    q: "أي مما يأتي يمثل خاصية الإبدال في الجمع؟",
+    options: [
+      '<span class="math">7 + 4 = 4 + 7</span>',
+      '<span class="math">(7 + 4) + 1 = 7 + (4 + 1)</span>',
+      '<span class="math">7 + 0 = 7</span>',
+      '<span class="math">7 + 4 = 11</span>'
+    ],
+    correct: 0,
+    explain: "تبديل أماكن الأعداد حول علامة الجمع لا يغير الناتج.",
+    hint: "الإبدال يعني تبديل ترتيب العددين."
+  },
+  // الدرس: الجمع والطرح ذهنياً
+  {
+    lesson: "الجمع والطرح ذهنياً",
+    q: "ما هو ناتج جمع <span class=\"math\">47 + 25</span> ذهنياً؟",
+    options: [
+      '<span class="math">72</span>',
+      '<span class="math">71</span>',
+      '<span class="math">62</span>',
+      '<span class="math">82</span>'
+    ],
+    correct: 0,
+    explain: "نجمع العشرات <span class=\"math\">(40 + 20 = 60)</span> ثم الآحاد <span class=\"math\">(7 + 5 = 12)</span>، والمجموع <span class=\"math\">72</span>.",
+    hint: "اجمع العشرات أولاً ثم اجمع الآحاد."
+  },
+  {
+    lesson: "الجمع والطرح ذهنياً",
+    q: "لطرح <span class=\"math\">19</span> ذهنياً من <span class=\"math\">64</span> بطريقة الموازنة، ما الأسهل؟",
+    options: [
+      "طرح <span class=\"math\">20</span> ثم إضافة <span class=\"math\">1</span>",
+      "طرح <span class=\"math\">10</span> ثم طرح <span class=\"math\">9</span>",
+      "جمع <span class=\"math\">20</span> ثم طرح <span class=\"math\">1</span>",
+      "طرح <span class=\"math\">19</span> مباشرة"
+    ],
+    correct: 0,
+    explain: "نطرح <span class=\"math\">20</span> (يعطي <span class=\"math\">44</span>) ثم نضيف <span class=\"math\">1</span> لأننا طرحنا زيادة بمقدار <span class=\"math\">1</span>، فيصبح <span class=\"math\">45</span>.",
+    hint: "قرب <span class=\"math\">19</span> إلى <span class=\"math\">20</span>."
+  },
+  {
+    lesson: "الجمع والطرح ذهنياً",
+    q: "ما ناتج طرح <span class=\"math\">85 - 38</span> ذهنياً؟",
+    options: [
+      '<span class="math">47</span>',
+      '<span class="math">57</span>',
+      '<span class="math">37</span>',
+      '<span class="math">53</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">85 - 40 = 45</span> ، ثم نضيف <span class=\"math\">2</span> فيكون الناتج <span class=\"math\">47</span>.",
+    hint: "اطرح <span class=\"math\">40</span> من <span class=\"math\">85</span> ثم أضف <span class=\"math\">2</span>."
+  },
+  // الدرس: أنماط الضرب
+  {
+    lesson: "أنماط الضرب",
+    q: "ما هو ناتج ضرب <span class=\"math\">4 × 300</span> ؟",
+    options: [
+      '<span class="math">1200</span>',
+      '<span class="math">120</span>',
+      '<span class="math">12000</span>',
+      '<span class="math">700</span>'
+    ],
+    correct: 0,
+    explain: "نضرب <span class=\"math\">4 × 3 = 12</span> ثم ننزل الصفرين ليصبح الناتج <span class=\"math\">1200</span>.",
+    hint: "اضرب <span class=\"math\">4</span> في <span class=\"math\">3</span> ثم ضع الصفرين."
+  },
+  {
+    lesson: "أنماط الضرب",
+    q: "إذا كان <span class=\"math\">5 × 6 = 30</span> ، فكم يساوي <span class=\"math\">5 × 600</span> ؟",
+    options: [
+      '<span class="math">3000</span>',
+      '<span class="math">300</span>',
+      '<span class="math">30000</span>',
+      '<span class="math">350</span>'
+    ],
+    correct: 0,
+    explain: "نكتب <span class=\"math\">30</span> ثم نضيف صفرين فيصبح الناتج <span class=\"math\">3000</span>.",
+    hint: "أضف صفرين إلى يمين العدد <span class=\"math\">30</span>."
+  },
+  {
+    lesson: "أنماط الضرب",
+    q: "أكمل النمط: <span class=\"math\">7 × 2 = 14</span> ، <span class=\"math\">7 × 20 = 140</span> ، <span class=\"math\">7 × 200 = ؟</span>",
+    options: [
+      '<span class="math">1400</span>',
+      '<span class="math">140</span>',
+      '<span class="math">14000</span>',
+      '<span class="math">2100</span>'
+    ],
+    correct: 0,
+    explain: "في كل خطوة يزيد صفر واحد في الناتج.",
+    hint: "لاحظ زيادة الأصفار في كل خطوة."
+  },
+  // الدرس: خاصية التوزيع
+  {
+    lesson: "خاصية التوزيع",
+    q: "أي العبارات الآتية تساوي: <span class=\"math\">5 × (10 + 3)</span> باستعمال خاصية التوزيع؟",
+    options: [
+      '<span class="math">(5 × 10) + (5 × 3)</span>',
+      '<span class="math">(5 × 10) × 3</span>',
+      '<span class="math">(5 + 10) × (5 + 3)</span>',
+      '<span class="math">5 + (10 × 3)</span>'
+    ],
+    correct: 0,
+    explain: "نضرب <span class=\"math\">5</span> في <span class=\"math\">10</span> ثم نضع علامة الجمع (+) ثم نضرب <span class=\"math\">5</span> في <span class=\"math\">3</span>.",
+    hint: "وزع الضرب بالرقم <span class=\"math\">5</span> على العددين داخل القوس مع الإبقاء على علامة +."
+  },
+  {
+    lesson: "خاصية التوزيع",
+    q: "كيف نكتب <span class=\"math\">8 × 16</span> باستعمال خاصية التوزيع؟",
+    options: [
+      '<span class="math">(8 × 10) + (8 × 6)</span>',
+      '<span class="math">(8 + 10) × (8 + 6)</span>',
+      '<span class="math">8 × 10 × 6</span>',
+      '<span class="math">(8 × 1) + (8 × 6)</span>'
+    ],
+    correct: 0,
+    explain: "نجزئ <span class=\"math\">16</span> إلى <span class=\"math\">(10 + 6)</span> ثم نضرب <span class=\"math\">8</span> في كل منهما.",
+    hint: "جزّئ <span class=\"math\">16</span> إلى عشرات وآحاد <span class=\"math\">(10 + 6)</span>."
+  },
+  {
+    lesson: "خاصية التوزيع",
+    q: "ما الرقم المفقود: <span class=\"math\">7 × 23 = (7 × 20) + (7 × □)</span> ؟",
+    options: [
+      '<span class="math">3</span>',
+      '<span class="math">20</span>',
+      '<span class="math">7</span>',
+      '<span class="math">23</span>'
+    ],
+    correct: 0,
+    explain: "لأن <span class=\"math\">23</span> تساوي <span class=\"math\">20 + 3</span> ، فالرقم المفقود هو <span class=\"math\">3</span>.",
+    hint: "ما الذي نجمعه مع <span class=\"math\">20</span> ليعطينا <span class=\"math\">23</span>؟"
+  },
+  // الدرس: خاصية الإبدال
+  {
+    lesson: "خاصية الإبدال",
+    q: "أي العبارات التالية تمثل خاصية الإبدال لعملية الضرب؟",
+    options: [
+      '<span class="math">4 × 7 = 7 × 4</span>',
+      '<span class="math">(4 × 2) × 3 = 4 × (2 × 3)</span>',
+      '<span class="math">4 × 1 = 4</span>',
+      '<span class="math">4 × (2 + 3) = (4 × 2) + (4 × 3)</span>'
+    ],
+    correct: 0,
+    explain: "تغيير ترتيب الأعداد في الضرب <span class=\"math\">(4 × 7</span> إلى <span class=\"math\">7 × 4)</span> لا يغير الناتج.",
+    hint: "ابحث عن تبديل أماكن الرقمين."
+  },
+  {
+    lesson: "خاصية الإبدال",
+    q: "إذا كان <span class=\"math\">9 × 12 = 108</span> ، فما العبارة المساوية لها بخاصية الإبدال؟",
+    options: [
+      '<span class="math">12 × 9 = 108</span>',
+      '<span class="math">(9 × 10) + (9 × 2) = 108</span>',
+      '<span class="math">9 + 12 = 21</span>',
+      '<span class="math">108 ÷ 9 = 12</span>'
+    ],
+    correct: 0,
+    explain: "عكسنا مكان <span class=\"math\">9</span> و <span class=\"math\">12</span> وبقي الناتج <span class=\"math\">108</span>.",
+    hint: "بدّل أماكن العددين المضروبين."
+  },
+  {
+    lesson: "خاصية الإبدال",
+    q: "أي مما يلي لا يمثل خاصية الإبدال؟",
+    options: [
+      '<span class="math">(3 × 5) × 2 = 3 × (5 × 2)</span>',
+      '<span class="math">6 × 8 = 8 × 6</span>',
+      '<span class="math">15 × 3 = 3 × 15</span>',
+      '<span class="math">10 × 4 = 4 × 10</span>'
+    ],
+    correct: 0,
+    explain: "هذه خاصية التجميع لأنها تغير مكان الأقواس بين ثلاثة أعداد.",
+    hint: "ابحث عن العبارة التي تستخدم الأقواس لتجميع ثلاثة أرقام."
+  },
+  // الدرس: خاصية العنصر المحايد
+  {
+    lesson: "خاصية العنصر المحايد",
+    q: "ما هو العنصر المحايد في عملية الضرب؟",
+    options: [
+      '<span class="math">1</span>',
+      '<span class="math">0</span>',
+      '<span class="math">10</span>',
+      '<span class="math">100</span>'
+    ],
+    correct: 0,
+    explain: "الواحد <span class=\"math\">(1)</span> هو العنصر المحايد الضربي لأن ضرب أي عدد في <span class=\"math\">1</span> يعطي العدد نفسه.",
+    hint: "ما الرقم الذي إذا ضربته في أي عدد لا يغيره؟"
+  },
+  {
+    lesson: "خاصية العنصر المحايد",
+    q: "أي المعادلات التالية تعبر عن خاصية العنصر المحايد الضربي؟",
+    options: [
+      '<span class="math">25 × 1 = 25</span>',
+      '<span class="math">25 × 0 = 0</span>',
+      '<span class="math">25 + 0 = 25</span>',
+      '<span class="math">25 × 2 = 50</span>'
+    ],
+    correct: 0,
+    explain: "ضرب <span class=\"math\">25</span> في <span class=\"math\">1</span> يعطي <span class=\"math\">25</span>.",
+    hint: "ابحث عن الضرب في الرقم <span class=\"math\">1</span>."
+  },
+  {
+    lesson: "خاصية العنصر المحايد",
+    q: "ما قيمة س في المعادلة: <span class=\"math\">س × 1 = 48</span> ؟",
+    options: [
+      '<span class="math">48</span>',
+      '<span class="math">1</span>',
+      '<span class="math">0</span>',
+      '<span class="math">49</span>'
+    ],
+    correct: 0,
+    explain: "بما أن <span class=\"math\">1</span> هو العنصر المحايد الضربي، فإن <span class=\"math\">س = 48</span>.",
+    hint: "أي عدد ضرب <span class=\"math\">1</span> يساوي العدد نفسه."
+  },
+  // الدرس: تقدير نواتج الضرب
+  {
+    lesson: "تقدير نواتج الضرب",
+    q: "قدّر ناتج ضرب <span class=\"math\">38 × 4</span> بتقريب <span class=\"math\">38</span> إلى أقرب عشرة:",
+    options: [
+      '<span class="math">160</span>',
+      '<span class="math">120</span>',
+      '<span class="math">200</span>',
+      '<span class="math">150</span>'
+    ],
+    correct: 0,
+    explain: "نقرب <span class=\"math\">38</span> إلى <span class=\"math\">40</span> ، ثم نضرب <span class=\"math\">40 × 4 = 160</span>.",
+    hint: "<span class=\"math\">38</span> قريبة من <span class=\"math\">40</span>."
+  },
+  {
+    lesson: "تقدير نواتج الضرب",
+    q: "قدّر ناتج ضرب <span class=\"math\">72 × 6</span> :",
+    options: [
+      '<span class="math">420</span>',
+      '<span class="math">480</span>',
+      '<span class="math">350</span>',
+      '<span class="math">450</span>'
+    ],
+    correct: 0,
+    explain: "نقرب <span class=\"math\">72</span> إلى <span class=\"math\">70</span> ، ثم <span class=\"math\">70 × 6 = 420</span>.",
+    hint: "<span class=\"math\">72</span> تقرّب إلى <span class=\"math\">70</span>."
+  },
+  {
+    lesson: "تقدير نواتج الضرب",
+    q: "ما أفضل تقدير لناتج ضرب <span class=\"math\">53 × 8</span> ؟",
+    options: [
+      '<span class="math">400</span>',
+      '<span class="math">480</span>',
+      '<span class="math">450</span>',
+      '<span class="math">500</span>'
+    ],
+    correct: 0,
+    explain: "نقرب <span class=\"math\">53</span> إلى <span class=\"math\">50</span> ، ثم <span class=\"math\">50 × 8 = 400</span>.",
+    hint: "قرّب <span class=\"math\">53</span> إلى <span class=\"math\">50</span> أولاً."
+  },
+  // الدرس: الضرب في عدد من رقم واحد
+  {
+    lesson: "الضرب في عدد من رقم واحد",
+    q: "ما هو ناتج ضرب <span class=\"math\">342 × 3</span> ؟",
+    options: [
+      '<span class="math">1026</span>',
+      '<span class="math">926</span>',
+      '<span class="math">1126</span>',
+      '<span class="math">1016</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">3×2=6</span> ، <span class=\"math\">3×4=12</span> (نكتب <span class=\"math\">2</span> ونرفع <span class=\"math\">1</span>) ، <span class=\"math\">3×3+1=10</span> ، الناتج <span class=\"math\">1026</span>.",
+    hint: "ابدأ بالضرب من اليمين مع إعادة التجميع."
+  },
+  {
+    lesson: "الضرب في عدد من رقم واحد",
+    q: "أوجد ناتج ضرب <span class=\"math\">75 × 4</span> :",
+    options: [
+      '<span class="math">300</span>',
+      '<span class="math">280</span>',
+      '<span class="math">320</span>',
+      '<span class="math">250</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">4×5=20</span> (نكتب <span class=\"math\">0</span> ونرفع <span class=\"math\">2</span>) ، <span class=\"math\">4×7+2=30</span> ، الناتج <span class=\"math\">300</span>.",
+    hint: "تذكر أن <span class=\"math\">75 × 2 = 150</span> ، وضاعفها."
+  },
+  {
+    lesson: "الضرب في عدد من رقم واحد",
+    q: "أوجد ناتج ضرب <span class=\"math\">618 × 7</span> :",
+    options: [
+      '<span class="math">4326</span>',
+      '<span class="math">4216</span>',
+      '<span class="math">4316</span>',
+      '<span class="math">4426</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">7×8=56</span> ، <span class=\"math\">7×1+5=12</span> ، <span class=\"math\">7×6+1=43</span> ، الناتج <span class=\"math\">4326</span>.",
+    hint: "اضرب <span class=\"math\">7</span> في الآحاد ثم العشرات ثم المئات."
+  },
+
+  // ----- الجزء الثاني -----
+  // الدرس: الضرب في عدد من رقمين
+  {
+    lesson: "الضرب في عدد من رقمين",
+    q: "أوجد ناتج ضرب <span class=\"math\">23 × 14</span> :",
+    options: [
+      '<span class="math">322</span>',
+      '<span class="math">142</span>',
+      '<span class="math">232</span>',
+      '<span class="math">312</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">23×4 = 92</span> ، و <span class=\"math\">23×10 = 230</span> ، ومجموعهما <span class=\"math\">322</span>.",
+    hint: "اضرب في <span class=\"math\">4</span> أولاً ثم ضع صفراً واضرب في <span class=\"math\">1</span> واجمع."
+  },
+  {
+    lesson: "الضرب في عدد من رقمين",
+    q: "ما هو ناتج ضرب <span class=\"math\">35 × 22</span> ؟",
+    options: [
+      '<span class="math">770</span>',
+      '<span class="math">700</span>',
+      '<span class="math">140</span>',
+      '<span class="math">670</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">35×2 = 70</span> ، و <span class=\"math\">35×20 = 700</span> ، ومجموعهما <span class=\"math\">770</span>.",
+    hint: "<span class=\"math\">70 + 700 = ؟</span>"
+  },
+  {
+    lesson: "الضرب في عدد من رقمين",
+    q: "احسب ناتج ضرب <span class=\"math\">41 × 15</span> :",
+    options: [
+      '<span class="math">615</span>',
+      '<span class="math">515</span>',
+      '<span class="math">605</span>',
+      '<span class="math">415</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">41×5 = 205</span> ، و <span class=\"math\">41×10 = 410</span> ، ومجموعهما <span class=\"math\">615</span>.",
+    hint: "<span class=\"math\">205 + 410 = ؟</span>"
+  },
+  // الدرس: خصائص الضرب
+  {
+    lesson: "خصائص الضرب",
+    q: "ما الخاصية في: <span class=\"math\">(3 × 4) × 2 = 3 × (4 × 2)</span> ؟",
+    options: [
+      "خاصية التجميع",
+      "خاصية الإبدال",
+      "خاصية العنصر المحايد",
+      "خاصية التوزيع"
+    ],
+    correct: 0,
+    explain: "تغيير مكان الأقواس بين عوامل الضرب يسمى خاصية التجميع.",
+    hint: "تغيرت الأقواس وبقي ترتيب الأرقام ثابتاً."
+  },
+  {
+    lesson: "خصائص الضرب",
+    q: "ما الرقم المفقود: <span class=\"math\">(8 × 5) × 2 = 8 × (□ × 2)</span> ؟",
+    options: [
+      '<span class="math">5</span>',
+      '<span class="math">8</span>',
+      '<span class="math">2</span>',
+      '<span class="math">40</span>'
+    ],
+    correct: 0,
+    explain: "حسب خاصية التجميع، الرقم الناقص داخل القوس هو <span class=\"math\">5</span>.",
+    hint: "قارن الأرقام الثلاثة في الطرفين."
+  },
+  {
+    lesson: "خصائص الضرب",
+    q: "استعمل خصائص الضرب لإيجاد: <span class=\"math\">5 × 17 × 2</span> ذهنياً:",
+    options: [
+      '<span class="math">170</span>',
+      '<span class="math">150</span>',
+      '<span class="math">85</span>',
+      '<span class="math">34</span>'
+    ],
+    correct: 0,
+    explain: "نضرب <span class=\"math\">5 × 2 = 10</span> أولاً، ثم <span class=\"math\">10 × 17 = 170</span>.",
+    hint: "اضرب <span class=\"math\">5</span> في <span class=\"math\">2</span> أولاً لتكوين عشرة."
+  },
+  // الدرس: استقصاء حل المسألة
+  {
+    lesson: "استقصاء حل المسألة",
+    q: "اشترى سعيد <span class=\"math\">4</span> أقلام بسعر <span class=\"math\">3</span> ريالات للقلم، وأعطى البائع <span class=\"math\">20</span> ريالاً. كم سيعيد له البائع؟",
+    options: [
+      '<span class="math">8</span> ريالات',
+      '<span class="math">12</span> ريالاً',
+      '<span class="math">13</span> ريالاً',
+      '<span class="math">7</span> ريالات'
+    ],
+    correct: 0,
+    explain: "ثمن الأقلام <span class=\"math\">4 × 3 = 12</span> ريالاً ، والباقي <span class=\"math\">20 - 12 = 8</span> ريالات.",
+    hint: "احسب الثمن أولاً ثم اطرحه من <span class=\"math\">20</span>."
+  },
+  {
+    lesson: "استقصاء حل المسألة",
+    q: "يقرأ أحمد <span class=\"math\">15</span> صفحة يومياً. كم صفحة سيقرأ في أسبوعين <span class=\"math\">(14</span> يوماً)؟",
+    options: [
+      '<span class="math">210</span> صفحات',
+      '<span class="math">105</span> صفحات',
+      '<span class="math">29</span> صفحة',
+      '<span class="math">200</span> صفحة'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">15 × 14 = 210</span> صفحات.",
+    hint: "اضرب <span class=\"math\">15</span> في <span class=\"math\">14</span>."
+  },
+  {
+    lesson: "استقصاء حل المسألة",
+    q: "في الحديقة <span class=\"math\">6</span> صفوف، في كل صف <span class=\"math\">8</span> أشجار. سُقيت <span class=\"math\">30</span> شجرة، فكم شجرة لم تُسقَ؟",
+    options: [
+      '<span class="math">18</span> شجرة',
+      '<span class="math">48</span> شجرة',
+      '<span class="math">16</span> شجرة',
+      '<span class="math">28</span> شجرة'
+    ],
+    correct: 0,
+    explain: "مجموع الأشجار <span class=\"math\">6 × 8 = 48</span> ، والمتبقي <span class=\"math\">48 - 30 = 18</span> شجرة.",
+    hint: "أوجد الكل بالضرب ثم اطرح <span class=\"math\">30</span>."
+  },
+  // الدرس: أنماط القسمة
+  {
+    lesson: "أنماط القسمة",
+    q: "أوجد ناتج القسمة ذهنياً: <span class=\"math\">3600 ÷ 60</span> =",
+    options: [
+      '<span class="math">60</span>',
+      '<span class="math">6</span>',
+      '<span class="math">600</span>',
+      '<span class="math">30</span>'
+    ],
+    correct: 0,
+    explain: "نحذف صفراً من الطرفين فتصبح <span class=\"math\">360 ÷ 6 = 60</span>.",
+    hint: "احذف صفراً واحداً من كل عدد."
+  },
+  {
+    lesson: "أنماط القسمة",
+    q: "ما هو ناتج القسمة ذهنياً: <span class=\"math\">2800 ÷ 400</span> =",
+    options: [
+      '<span class="math">7</span>',
+      '<span class="math">70</span>',
+      '<span class="math">700</span>',
+      '<span class="math">8</span>'
+    ],
+    correct: 0,
+    explain: "نحذف صفرين من الطرفين فتصبح <span class=\"math\">28 ÷ 4 = 7</span>.",
+    hint: "احذف الصفرين من كلا العددين."
+  },
+  {
+    lesson: "أنماط القسمة",
+    q: "إذا كان <span class=\"math\">45 ÷ 9 = 5</span> ، فكم يساوي <span class=\"math\">4500 ÷ 90</span> ؟",
+    options: [
+      '<span class="math">50</span>',
+      '<span class="math">5</span>',
+      '<span class="math">500</span>',
+      '<span class="math">40</span>'
+    ],
+    correct: 0,
+    explain: "نحذف صفراً من الطرفين فتصبح <span class=\"math\">450 ÷ 9 = 50</span>.",
+    hint: "يتبقى صفر واحد بعد حذف صفر المقسوم عليه."
+  },
+  // الدرس: تقدير نواتج القسمة
+  {
+    lesson: "تقدير نواتج القسمة",
+    q: "قدّر ناتج القسمة باستعمال الأعداد المتناغمة: <span class=\"math\">163 ÷ 4 ≈</span>",
+    options: [
+      '<span class="math">40</span>',
+      '<span class="math">30</span>',
+      '<span class="math">50</span>',
+      '<span class="math">4</span>'
+    ],
+    correct: 0,
+    explain: "نقرب <span class=\"math\">163</span> إلى <span class=\"math\">160</span> (متناغمة مع <span class=\"math\">4</span>)، و <span class=\"math\">160 ÷ 4 = 40</span>.",
+    hint: "<span class=\"math\">163</span> قريبة من <span class=\"math\">160</span>."
+  },
+  {
+    lesson: "تقدير نواتج القسمة",
+    q: "ما أفضل تقدير لناتج قسمة: <span class=\"math\">295 ÷ 5</span> ؟",
+    options: [
+      '<span class="math">60</span>',
+      '<span class="math">50</span>',
+      '<span class="math">6</span>',
+      '<span class="math">70</span>'
+    ],
+    correct: 0,
+    explain: "نقرب <span class=\"math\">295</span> إلى <span class=\"math\">300</span> ، و <span class=\"math\">300 ÷ 5 = 60</span>.",
+    hint: "قرّب <span class=\"math\">295</span> إلى <span class=\"math\">300</span>."
+  },
+  {
+    lesson: "تقدير نواتج القسمة",
+    q: "قدّر ناتج القسمة: <span class=\"math\">418 ÷ 70 ≈</span>",
+    options: [
+      '<span class="math">6</span>',
+      '<span class="math">60</span>',
+      '<span class="math">7</span>',
+      '<span class="math">5</span>'
+    ],
+    correct: 0,
+    explain: "نقرب <span class=\"math\">418</span> إلى <span class=\"math\">420</span> ، و <span class=\"math\">420 ÷ 70 = 6</span>.",
+    hint: "<span class=\"math\">42</span> تقبل القسمة على <span class=\"math\">7</span>."
+  },
+  // الدرس: القسمة المطولة
+  {
+    lesson: "القسمة المطولة",
+    q: "أوجد ناتج قسمة <span class=\"math\">96 ÷ 4</span> :",
+    options: [
+      '<span class="math">24</span>',
+      '<span class="math">21</span>',
+      '<span class="math">26</span>',
+      '<span class="math">14</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">9÷4=2</span> والباقي <span class=\"math\">1</span> ، ثم <span class=\"math\">16÷4=4</span> ، الناتج <span class=\"math\">24</span>.",
+    hint: "<span class=\"math\">24 × 4 = 96</span>."
+  },
+  {
+    lesson: "القسمة المطولة",
+    q: "ما هو ناتج قسمة <span class=\"math\">156 ÷ 12</span> ؟",
+    options: [
+      '<span class="math">13</span>',
+      '<span class="math">12</span>',
+      '<span class="math">14</span>',
+      '<span class="math">15</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">15÷12=1</span> والباقي <span class=\"math\">3</span> ، ثم <span class=\"math\">36÷12=3</span> ، الناتج <span class=\"math\">13</span>.",
+    hint: "<span class=\"math\">12 × 13 = 156</span>."
+  },
+  {
+    lesson: "القسمة المطولة",
+    q: "احسب ناتج قسمة <span class=\"math\">252 ÷ 14</span> :",
+    options: [
+      '<span class="math">18</span>',
+      '<span class="math">16</span>',
+      '<span class="math">14</span>',
+      '<span class="math">19</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">25÷14=1</span> والباقي <span class=\"math\">11</span> ، ثم <span class=\"math\">112÷14=8</span> ، الناتج <span class=\"math\">18</span>.",
+    hint: "<span class=\"math\">8 × 14 = 112</span>."
+  },
+  // الدرس: تفسير باقي القسمة
+  {
+    lesson: "تفسير باقي القسمة",
+    q: "لدى مزارع <span class=\"math\">26</span> بيضة، يريد وضعها في أطباق يتسع كل طبق لـ <span class=\"math\">6</span> بيضات. كم طبقاً سيمتلئ بالكامل؟",
+    options: [
+      '<span class="math">4</span> أطباق',
+      '<span class="math">5</span> أطباق',
+      '<span class="math">6</span> أطباق',
+      '<span class="math">3</span> أطباق'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">26 ÷ 6 = 4</span> والباقي <span class=\"math\">2</span> ، إذن سيمتلئ <span class=\"math\">4</span> أطباق بالكامل فقط.",
+    hint: "اهمل الباقي لأن السؤال طلب الأطباق الممتلئة بالكامل."
+  },
+  {
+    lesson: "تفسير باقي القسمة",
+    q: "تريد مدرسة نقل <span class=\"math\">38</span> طالباً في حافلات تتسع كل حافلة لـ <span class=\"math\">9</span> طلاب. ما أقل عدد من الحافلات يلزم لنقل الجميع؟",
+    options: [
+      '<span class="math">5</span> حافلات',
+      '<span class="math">4</span> حافلات',
+      '<span class="math">2</span> حافلة',
+      '<span class="math">6</span> حافلات'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">38 ÷ 9 = 4</span> والباقي طالبان، نضيف حافلة خامسة لنقل الطالبين.",
+    hint: "أضف <span class=\"math\">1</span> إلى ناتج القسمة حتى لا يبقى أي طالب."
+  },
+  {
+    lesson: "تفسير باقي القسمة",
+    q: "مع سارة <span class=\"math\">19</span> ريالاً، وتريد شراء دفاتر سعر الدفتر <span class=\"math\">5</span> ريالات. كم ريالاً سيتبقى معها؟",
+    options: [
+      '<span class="math">4</span> ريالات',
+      '<span class="math">3</span> ريالات',
+      '<span class="math">5</span> ريالات',
+      'ريال واحد'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">19 ÷ 5 = 3</span> دفاتر والباقي <span class=\"math\">4</span> ريالات.",
+    hint: "المطلوب في السؤال هو باقي القسمة."
+  },
+  // الدرس: عبارات الجمع والطرح
+  {
+    lesson: "عبارات الجمع والطرح",
+    q: "إذا كانت <span class=\"math\">ص = 15</span> ، فما قيمة العبارة: <span class=\"math\">ص - 6</span> ؟",
+    options: [
+      '<span class="math">9</span>',
+      '<span class="math">21</span>',
+      '<span class="math">8</span>',
+      '<span class="math">10</span>'
+    ],
+    correct: 0,
+    explain: "نعوض عن ص بـ <span class=\"math\">15</span>: <span class=\"math\">15 - 6 = 9</span>.",
+    hint: "استبدل ص بالرقم <span class=\"math\">15</span>."
+  },
+  {
+    lesson: "عبارات الجمع والطرح",
+    q: "ما العبارة الجبرية التي تمثل: عدد يزيد على س بمقدار <span class=\"math\">7</span> ؟",
+    options: [
+      '<span class="math">س + 7</span>',
+      '<span class="math">س - 7</span>',
+      '<span class="math">7 - س</span>',
+      '<span class="math">7 × س</span>'
+    ],
+    correct: 0,
+    explain: "كلمة (يزيد على) تعني عملية الجمع (+).",
+    hint: "يزيد على = جمع."
+  },
+  {
+    lesson: "عبارات الجمع والطرح",
+    q: "إذا كانت <span class=\"math\">ن = 9</span> ، <span class=\"math\">هـ = 4</span> ، فأوجد قيمة: <span class=\"math\">ن + هـ - 3</span> :",
+    options: [
+      '<span class="math">10</span>',
+      '<span class="math">16</span>',
+      '<span class="math">13</span>',
+      '<span class="math">8</span>'
+    ],
+    correct: 0,
+    explain: "<span class=\"math\">9 + 4 - 3 = 13 - 3 = 10</span>.",
+    hint: "اجمع <span class=\"math\">9 + 4</span> أولاً ثم اطرح <span class=\"math\">3</span>."
+  }
+];
+
+/* ===================== منطق الاختبار ===================== */
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let totalQuestions = 0;
+
+const letters = ['أ', 'ب', 'ج', 'د'];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz(mode) {
+  if (mode === 'full') {
+    questions = shuffle([...allQuestions]);
+  } else if (mode === 'part1') {
+    questions = shuffle(allQuestions.slice(0, 24));
+  } else {
+    questions = shuffle(allQuestions.slice(24));
+  }
+  totalQuestions = questions.length;
+  currentIndex = 0;
+  score = 0;
+  document.getElementById('score').textContent = '0';
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[currentIndex];
+
+  // تحديث الشريط العلوي
+  document.getElementById('lesson-name').textContent = q.lesson;
+  document.getElementById('q-counter').textContent = `السؤال ${currentIndex + 1} من ${totalQuestions}`;
+  document.getElementById('progress-fill').style.width = `${((currentIndex) / totalQuestions) * 100}%`;
+
+  // السؤال
+  document.getElementById('question-text').innerHTML = q.q;
+
+  // خلط الخيارات مع الحفاظ على الفهرس الصحيح
+  const indexed = q.options.map((opt, i) => ({ text: opt, original: i }));
+  const shuffled = shuffle(indexed);
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  shuffled.forEach((item, displayIndex) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${letters[displayIndex]}</span><span>${item.text}</span>`;
+    btn.onclick = () => selectAnswer(btn, item.original === q.correct, q);
+    optionsEl.appendChild(btn);
+  });
+
+  // إعادة تعيين العناصر
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('hint-box').className = 'hint-box';
+  document.getElementById('hint-box').innerHTML = '';
+  document.getElementById('hint-btn').disabled = false;
+  document.getElementById('next-btn').classList.remove('show');
+}
+
+function selectAnswer(btn, isCorrect, q) {
+  if (answered) return;
+  answered = true;
+
+  // تعطيل كل الأزرار
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  // تلوين الإجابة المختارة
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('score').textContent = score;
+  } else {
+    btn.classList.add('wrong');
+    // إظهار الإجابة الصحيحة
+    allBtns.forEach(b => {
+      const letterSpan = b.querySelector('.letter');
+      // نبحث عن الخيار الصحيح من خلال المحتوى الأصلي
+    });
+    // طريقة أبسط: نمر على الخيارات الأصلية
+    allBtns.forEach((b, i) => {
+      // نستخرج النص ونقارنه
+    });
+  }
+
+  // إظهار الإجابة الصحيحة دائماً
+  const originalOptions = q.options;
+  allBtns.forEach(b => {
+    const content = b.querySelector('span:last-child').innerHTML;
+    if (content === originalOptions[q.correct]) {
+      b.classList.add('correct');
+    }
+  });
+
+  // التغذية الراجعة
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    fb.className = 'feedback show correct-fb';
+    fb.innerHTML = `<strong>✅ إجابة صحيحة!</strong><br>${q.explain}`;
+  } else {
+    fb.className = 'feedback show wrong-fb';
+    fb.innerHTML = `<strong>❌ إجابة خاطئة</strong><br>${q.explain}`;
+  }
+
+  document.getElementById('hint-btn').disabled = true;
+  document.getElementById('next-btn').classList.add('show');
+  document.getElementById('progress-fill').style.width = `${((currentIndex + 1) / totalQuestions) * 100}%`;
+}
+
+function showHint() {
+  if (answered) return;
+  const q = questions[currentIndex];
+  const box = document.getElementById('hint-box');
+  box.innerHTML = `<strong>💡 تلميح:</strong> ${q.hint}`;
+  box.classList.add('show');
+  document.getElementById('hint-btn').disabled = true;
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= totalQuestions) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  const percent = Math.round((score / totalQuestions) * 100);
+  let emoji, title, msg;
+
+  if (percent >= 90) {
+    emoji = '🏆';
+    title = 'ممتاز جداً!';
+    msg = 'أداء رائع! أنت متفوق في الرياضيات. استمر على هذا المستوى.';
+  } else if (percent >= 75) {
+    emoji = '🌟';
+    title = 'أحسنت!';
+    msg = 'نتيجة جيدة جداً. راجع الأخطاء البسيطة وستصبح أفضل.';
+  } else if (percent >= 50) {
+    emoji = '💪';
+    title = 'جيد، يمكنك التحسن';
+    msg = 'أنت في الطريق الصحيح. ركّز على الدروس التي أخطأت فيها.';
+  } else {
+    emoji = '📚';
+    title = 'حاول مرة أخرى';
+    msg = 'لا بأس، التعلم يحتاج إلى تدريب. أعد الاختبار بعد المراجعة.';
+  }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = `${score} / ${totalQuestions}`;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-details').innerHTML =
+    `نسبة النجاح: <strong>${percent}%</strong><br>
+     الإجابات الصحيحة: <strong>${score}</strong> &nbsp;|&nbsp; الخاطئة: <strong>${totalQuestions - score}</strong>`;
+
+  showScreen('result-screen');
+}
+
+function restart() {
+  showScreen('start-screen');
+}
+</script>
+</body>
+</html>
